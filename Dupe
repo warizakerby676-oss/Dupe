@@ -1,0 +1,93 @@
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "MoneyDupe"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromOffset(240,160)
+frame.Position = UDim2.fromScale(.5,.5)
+frame.AnchorPoint = Vector2.new(.5,.5)
+frame.BackgroundColor3 = Color3.fromRGB(10,20,15)
+frame.Parent = gui
+
+Instance.new("UICorner",frame).CornerRadius = UDim.new(0,15)
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,-35,0,40)
+title.BackgroundTransparency = 1
+title.Text = "💸 MONEY DUPER"
+title.TextColor3 = Color3.fromRGB(0,255,100)
+title.TextScaled = true
+title.Font = Enum.Font.GothamBold
+title.Parent = frame
+
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(.8,0,0,55)
+button.Position = UDim2.fromScale(.1,.42)
+button.BackgroundColor3 = Color3.fromRGB(0,200,80)
+button.Text = "DUPE MONEY"
+button.TextColor3 = Color3.new(1,1,1)
+button.TextScaled = true
+button.Font = Enum.Font.GothamBold
+button.Parent = frame
+
+Instance.new("UICorner",button).CornerRadius = UDim.new(0,10)
+
+button.MouseButton1Click:Connect(function()
+    button.Text = "SUCCESS! 💰"
+    task.wait(1)
+    button.Text = "DUPE MONEY"
+end)
+
+local close = Instance.new("TextButton")
+close.Size = UDim2.fromOffset(25,25)
+close.Position = UDim2.new(1,-30,0,5)
+close.Text = "X"
+close.Parent = frame
+
+close.MouseButton1Click:Connect(function()
+    gui:Destroy()
+end)
+
+-- DRAG SUPPORT (PC + MOBILE)
+local dragging = false
+local dragStart
+local startPos
+
+title.Active = true
+
+title.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = frame.Position
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if dragging and (
+        input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch
+    ) then
+        local delta = input.Position - dragStart
+        frame.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
